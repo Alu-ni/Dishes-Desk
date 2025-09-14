@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Order Management</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        nav button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 0 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        nav button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        nav button.active {
+            background-color: #27ae60;
+        }
+
+        /* Sections */
+        section {
+            display: none;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Table Selection */
+        #tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+        }
+        .table-card {
+            background-color: #ecf0f1;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .table-card:hover {
+            background-color: #bdc3c7;
+            transform: scale(1.05);
+        }
+        .table-card.active {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .table-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        .table-card p {
+            font-size: 0.8rem;
+        }
+
+        /* Menu Items */
+        #menu-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .menu-item {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: box-shadow 0.3s;
+        }
+        .menu-item:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .menu-item h4 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        .menu-item p {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .menu-item .price {
+            font-weight: bold;
+            color: #27ae60;
+        }
+        .menu-item button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .menu-item button:hover {
+            background-color: #2980b9;
+        }
+
+        /* Order Summary */
+        #order-summary {
+            margin-top: 20px;
+        }
+        #order-list {
+            list-style: none;
+        }
+        #order-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        #order-list li:last-child {
+            border-bottom: none;
+        }
+        #order-list .quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #order-list button {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #order-list button:hover {
+            background-color: #c0392b;
+        }
+        #total-price {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-top: 10px;
+            text-align: right;
+        }
+        #submit-order {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        #submit-order:hover {
+            background-color: #219a52;
+            transform: translateY(-2px);
+        }
+
+        /* Responsiveness */
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+            }
+            nav button {
+                margin: 5px 0;
+            }
+            #menu-items {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Restaurant Order Management System</h1>
+        <p>Efficiently take and submit orders to minimize errors and speed up service.</p>
+    </header>
+
+    <div class="container">
+        <nav>
+            <button id="tables-btn" class="active">Select Table</button>
+            <button id="menu-btn">Menu & Order</button>
+        </nav>
+
+        <section id="tables-section" class="active">
+            <h2>Select a Table</h2>
+            <div id="tables-grid"></div>
+        </section>
+
+        <section id="menu-section">
+            <h2>Menu Items</h2>
+            <div id="menu-items"></div>
+            <div id="order-summary">
+                <h3>Current Order for Table <span id="current-table"></span></h3>
+                <ul id="order-list"></ul>
+                <p id="total-price">Total: $0.00</p>
+                <button id="submit-order">Submit Order to Kitchen</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Sample Data
+        const tables = Array.from({length: 10}, (_, i) => ({
+            id: i + 1,
+            status: 'Available',
+            order: []
+        }));
+
+        const menuItems = [
+            { id: 1, name: 'Burger', description: 'Juicy beef burger', price: 8.99 },
+            { id: 2, name: 'Pizza', description: 'Cheese pizza', price: 12.99 },
+            { id: 3, name: 'Salad', description: 'Fresh garden salad', price: 6.99 },
+            { id: 4, name: 'Pasta', description: 'Creamy pasta', price: 10.99 },
+            { id: 5, name: 'Steak', description: 'Grilled steak', price: 15.99 },
+            { id: 6, name: 'Soup', description: 'Hot soup', price: 4.99 },
+        ];
+
+        // State
+        let currentTable = null;
+
+        // DOM Elements
+        const tablesGrid = document.getElementById('tables-grid');
+        const menuItemsDiv = document.getElementById('menu-items');
+        const orderList = document.getElementById('order-list');
+        const totalPrice = document.getElementById('total-price');
+        const currentTableSpan = document.getElementById('current-table');
+        const submitOrderBtn = document.getElementById('submit-order');
+
+        const tablesBtn = document.getElementById('tables-btn');
+        const menuBtn = document.getElementById('menu-btn');
+        const tablesSection = document.getElementById('tables-section');
+        const menuSection = document.getElementById('menu-section');
+
+        // Functions
+        function renderTables() {
+            tablesGrid.innerHTML = '';
+            tables.forEach(table => {
+                const card = document.createElement('div');
+                card.classList.add('table-card');
+                if (table.id === currentTable) card.classList.add('active');
+                card.innerHTML = `
+                    <h3>Table ${table.id}</h3>
+                    <p>${table.status}</p>
+                    <p>Items: ${table.order.length}</p>
+                `;
+                card.addEventListener('click', () => selectTable(table.id));
+                tablesGrid.appendChild(card);
+            });
+        }
+
+        function selectTable(id) {
+            currentTable = id;
+            currentTableSpan.textContent = id;
+            renderTables();
+            renderOrder();
+            switchSection('menu');
+        }
+
+        function renderMenu() {
+            menuItemsDiv.innerHTML = '';
+            menuItems.forEach(item => {
+                const div = document.createElement('div');
+                div.classList.add('menu-item');
+                div.innerHTML = `
+                    <h4>${item.name}</h4>
+                    <p>${item.description}</p>
+                    <span class="price">$${item.price.toFixed(2)}</span>
+                    <button onclick="addToOrder(${item.id})">Add to Order</button>
+                `;
+                menuItemsDiv.appendChild(div);
+            });
+        }
+
+        function addToOrder(itemId) {
+            if (!currentTable) return alert('Select a table first!');
+            const table = tables.find(t => t.id === currentTable);
+            const item = menuItems.find(i => i.id === itemId);
+            const existing = table.order.find(o => o.id === itemId);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                table.order.push({ ...item, quantity: 1 });
+            }
+            renderOrder();
+            renderTables();
+        }
+
+        function renderOrder() {
+            if (!currentTable) return;
+            const table = tables.find(t => t.id === currentTable);
+            orderList.innerHTML = '';
+            let total = 0;
+            table.order.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span>${item.name} ($${item.price.toFixed(2)})</span>
+                    <div class="quantity">
+                        <button onclick="updateQuantity(${index}, -1)">-</button>
+                        <span>${item.quantity}</span>
+                        <button onclick="updateQuantity(${index}, 1)">+</button>
+                        <button onclick="removeItem(${index})">Remove</button>
+                    </div>
+                `;
+                orderList.appendChild(li);
+                total += item.price * item.quantity;
+            });
+            totalPrice.textContent = `Total: $${total.toFixed(2)}`;
+            table.status = table.order.length > 0 ? 'Occupied' : 'Available';
+        }
+
+        function updateQuantity(index, change) {
+            const table = tables.find(t => t.id === currentTable);
+            table.order[index].quantity += change;
+            if (table.order[index].quantity < 1) table.order[index].quantity = 1;
+            renderOrder();
+        }
+
+        function removeItem(index) {
+            const table = tables.find(t => t.id === currentTable);
+            table.order.splice(index, 1);
+            renderOrder();
+            renderTables();
+        }
+
+        function submitOrder() {
+            if (!currentTable) return alert('Select a table first!');
+            const table = tables.find(t => t.id === currentTable);
+            if (table.order.length === 0) return alert('No items in order!');
+            // Simulate submission to kitchen
+            console.log(`Order for Table ${currentTable}:`, table.order);
+            alert('Order submitted to kitchen successfully!');
+            table.order = [];
+            table.status = 'Available';
+            renderOrder();
+            renderTables();
+            switchSection('tables');
+        }
+
+        function switchSection(section) {
+            if (section === 'tables') {
+                tablesBtn.classList.add('active');
+                menuBtn.classList.remove('active');
+                tablesSection.classList.add('active');
+                menuSection.classList.remove('active');
+            } else {
+                if (!currentTable) {
+                    alert('Please select a table first!');
+                    return;
+                }
+                tablesBtn.classList.remove('active');
+                menuBtn.classList.add('active');
+                tablesSection.classList.remove('active');
+                menuSection.classList.add('active');
+            }
+        }
+
+        // Event Listeners
+        tablesBtn.addEventListener('click', () => switchSection('tables'));
+        menuBtn.addEventListener('click', () => switchSection('menu'));
+        submitOrderBtn.addEventListener('click', submitOrder);
+
+        // Initial Render
+        renderTables();
+        renderMenu();
+    </script>
+</body>
+</html>
